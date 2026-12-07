@@ -15,6 +15,7 @@
 #                   deep-research, sr-screener (kancasız)
 #   7 KURALLAR    : ~/.claude/CLAUDE.md'ye Scrapling ve borsa kuralları
 #   + INSPECTOR   : MCP Inspector (MCP sunucularını test etmek için)
+#   + GRAPHIFY    : kod bilgi grafiği skill'i (kancasız, sabit sürüm; GRAPHIFY=0 ile atlanır)
 #   + WEB         : web sitesi kalite, SEO, erişilebilirlik skill'leri + modern-web-guidance
 #                   (PAZARLAMA=0 ile 12 reklam/pazarlama skill'i atlanır)
 #   + TASARIM     : archify + brand-voice (3 skill, 5 alt ajan)
@@ -55,6 +56,8 @@ FS_SHA=57217cf86ba38148a57af9e90d14a4c049558330           # vercel-labs/skills (
 FS_CLI=1.9.0                                              # npm'deki skills CLI sürümü (sabit)
 AS_SHA=8c99fa36d90068c82d547f7c12a9d67a3e95f4ee           # addyosmani/agent-skills           2026-11-18
 PT_SHA=ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10           # DietrichGebert/ponytail           2026-11-22
+GRAPHIFY_SHA=da1245e367935c31d41d6ec99d9d9b6f6f213134      # Graphify-Labs/graphify           2026-12-06
+GRAPHIFY_PKG=0.9.127                                      # PyPI graphifyy (iki y) sürümü, SHA ile aynı sürüm
 
 cd "$(dirname "$0")"; HERE=$(pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -173,6 +176,23 @@ if [ "$EK_SKILLER" = 1 ]; then
     done
     ok "deep-research, sr-screener"
   else bad "academic-research-skills"; fi
+fi
+
+# ---------------------------------------------------------------- GRAPHIFY (kod bilgi grafiği)
+# Yalnızca skill + CLI: eklentinin PreToolUse kancaları ve MCP'si KURULMAZ (kancasız).
+# Dikkat: PyPI adı "graphifyy" (iki y). Tek y'li "graphify" başka bir pakettir.
+# Gizlilik: kod yerelde işlenir. Doküman/PDF içeren klasörlerde GRAPHIFY_BACKEND=none kullanın
+# veya --code-only verin; aksi halde başsız modda anahtara göre dış LLM servisine gidebilir.
+if [ "${GRAPHIFY:-1}" = 1 ]; then
+  log "Graphify (kod bilgi grafiği, kancasız, sabit sürüm)"
+  if clone Graphify-Labs/graphify "$tmp/gfy" "$GRAPHIFY_SHA"; then
+    rm -rf ~/.claude/skills/graphify; cp -r "$tmp/gfy/skills/graphify" ~/.claude/skills/
+    # Skill'in yedek kurulum satırları sürümsüz (--upgrade): incelenen sürüme sabitle
+    sed -i.bak -E "s/uv tool install --upgrade graphifyy/uv tool install graphifyy==$GRAPHIFY_PKG/; s/-m pip install graphifyy /-m pip install graphifyy==$GRAPHIFY_PKG /; s/--from graphifyy /--from graphifyy==$GRAPHIFY_PKG /" \
+      ~/.claude/skills/graphify/SKILL.md && rm -f ~/.claude/skills/graphify/SKILL.md.bak
+    ok "graphify skill (sabit SHA, kancasız)"
+  else bad "graphify skill"; fi
+  uv tool install -q --force "graphifyy==$GRAPHIFY_PKG" >/dev/null 2>&1 && ok "graphify CLI $GRAPHIFY_PKG" || bad "graphify CLI"
 fi
 
 # ---------------------------------------------------------------- WEB (site geliştirme)
