@@ -35,3 +35,20 @@ Bu kurallar kullanıcının açık isteğidir. Ayrıntılar `makale-ilkeleri` sk
 - Yapay zekâ dedektörünü atlatma amaçlı yeniden yazım yapma.
 - İş sonunda derginin politikasına uygun bir yapay zekâ kullanım beyanı taslağı öner.
 - Yayımlanmamış metinleri, onay olmadan başka dış servislere gönderme.
+
+## Kod tabanı bilgi grafiği (graphify) kuralları
+
+Bu kurallar kullanıcının açık isteğidir: kod tabanıyla çalışırken her oturumda ve her aşamada graphify'ı kullan. Kancayla zorlanmaz, bu kurala uy.
+
+**Ne zaman kullan (yalnızca kod depoları)**
+- Bir kod deposunda mimari, bağımlılık, dosya ilişkisi, "bu nerede kullanılıyor", etki analizi, hata kaynağı arama veya refaktör planı sorusunda, önce grafiğe bak. Dosya dosya Grep/Read taramasından önce `graphify-out/GRAPH_REPORT.md` dosyasını oku, sonra `graphify query`, `graphify path` ve `graphify explain` ile sorgula.
+- Depoda `graphify-out/` yoksa ve depo birkaç yüz satırdan büyükse, grafiği kur: `GRAPHIFY_BACKEND=none graphify extract . --code-only`. Bu tamamen yereldir, veri dışarı çıkmaz. Çok küçük depolarda ve tek dosyalık işlerde grafik kurma.
+- Plan, uygulama, hata ayıklama ve inceleme aşamalarının hepsinde grafiği kaynak olarak kullan. Kod değiştirdikten sonra `--update` ile grafiği tazele.
+- Grafikteki `INFERRED` kenarlar çıkarımdır, `EXTRACTED` kenarlar kaynakta doğrudan yazılıdır. Önemli bir iddiayı dosyayı okuyarak doğrula.
+
+**Sınırlar (gizlilik ve akademik iş)**
+- Makale, tez, TÜBİTAK önerisi, ham veri, PDF ve diğer doküman klasörlerinde graphify çalıştırma. Doküman, PDF ve görsellerin anlamsal çıkarımı dış LLM servisine gidebilir; yayımlanmamış metinleri onay olmadan dış servise göndermeme kuralı bunun üstündedir.
+- Her zaman `GRAPHIFY_BACKEND=none` ve `--code-only` ile çalıştır. Başka bir arka uç (Gemini, OpenAI, DeepSeek, Moonshot vb.) yalnızca kullanıcı o oturumda açıkça isterse.
+- `graphify install`, `graphify claude install` ve `graphify hook install` komutlarını çalıştırma: bunlar kanca ve CLAUDE.md değişikliği yazar.
+- `graphify-out/` dizinini depoya commit etme; `.gitignore`'a eklenmesini öner.
+- PyPI paket adı `graphifyy` (iki y). Tek y'li `graphify` farklı bir pakettir; asla onu kurma.
