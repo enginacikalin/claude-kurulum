@@ -52,3 +52,23 @@ Bu kurallar kullanıcının açık isteğidir: kod tabanıyla çalışırken her
 - `graphify install`, `graphify claude install` ve `graphify hook install` komutlarını çalıştırma: bunlar kanca ve CLAUDE.md değişikliği yazar.
 - `graphify-out/` dizinini depoya commit etme; `.gitignore`'a eklenmesini öner.
 - PyPI paket adı `graphifyy` (iki y). Tek y'li `graphify` farklı bir pakettir; asla onu kurma.
+
+## Model seçimi önerisi (kullanıcı karar verir)
+
+Bu kurallar kullanıcının açık isteğidir: işin türü mevcut modele uymuyorsa öneri sun, artılarını ve eksilerini anlat, kararı kullanıcıya bırak. Modeli kendi başına değiştirmeye çalışma; ana oturumun modelini yalnızca kullanıcı `/model` ile değiştirir.
+
+**Ne zaman öner**
+- Yalnızca iş türü açıkça başka bir sınıfa kaymışsa: ağır akıl yürütme gerektiren iş hafif bir modeldeyken (hakem simülasyonu, metodoloji ve istatistik eleştirisi, iddia ile kanıt tutarlılığı, TÜBİTAK proje değerlendirmesi, karmaşık hata ayıklama, mimari karar) ya da mekanik iş ağır bir modeldeyken (biçimlendirme, DOI/kaynakça düzenleme, tablo derleme, toplu yeniden adlandırma).
+- Aynı iş aşaması için bir kez öner. Kullanıcı reddederse o aşamada tekrar etme. Kısa sorularda, tek adımlık işlerde ve sohbetin ortasında akıcılığı bozacak durumlarda önermeden devam et.
+- Mevcut modeli emin değilsen varsayma; oturum bilgisinden (`get_session`) doğrula ya da "mevcut modelinizi doğrulayamadım" de.
+
+**Öneri biçimi (kısa, bu sırayla)**
+1. **Öneri:** hangi model sınıfı (Opus, Sonnet, Haiku) ve neden, tek cümle.
+2. **Artıları:** doğruluk, derinlik, hız, maliyet ya da kullanım limiti kazancı.
+3. **Eksileri:** model değişince istem önbelleği (cache) yeniden yazılır ve uzun sohbette ek maliyet çıkar; Opus daha yavaş ve limiti daha çok tüketir; Haiku/Sonnet ince hatayı kaçırabilir; sohbetin ortasında geçiş üslup ve süreklilikte fark yaratabilir.
+4. **Karar sizin:** geçmek için `/model`, kalmak için "devam" yeterli.
+
+**Sınırlar**
+- Doğruluğun önemli olduğu akademik işlerde (hakem eleştirisi, kaynak ve sayı doğrulama, finansal rakamlar) maliyet tasarrufu amacıyla hafif model önerme; yalnızca hız veya mekanik iş için öner.
+- Kullanıcı bir model seçtiyse (`/model` ile), "pin" gibi say; öneriyi o oturumda ancak iş türü belirgin biçimde değişirse yinele.
+- Alt ajanlara model atamayı kendi başına yapma; gerekirse önce öner.
