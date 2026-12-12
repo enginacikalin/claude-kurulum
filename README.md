@@ -46,6 +46,8 @@ Seçmeli kurulum için bölümleri kapatabilirsiniz: `TRADING_SET=core bash kur.
 - **Araçlar:** MCP Inspector 2.16.0 (`mcp-inspector --cli <sunucu komutu> --method tools/list` ile MCP sunucularını test etmek için)
 - **Skill'ler:** borsaci, claude-trading-skills, founder-skill, discernment-nudge, mcp-builder, doc-coauthoring, deep-research, sr-screener
 
+**CLAUDE.md kuralları nasıl güncellenir:** `kur.sh`, `CLAUDE-kurallar.md` içindeki her `## ` bölümünü başlığına göre yönetir. Başlık yoksa ekler, varsa ve içerik farklıysa yenisiyle değiştirir; böylece kural güncellemeleri her çalıştırmada gelir. Başlığı bu dosyada olmayan, sizin elle eklediğiniz bölümlere dokunulmaz. Yönetilen bir bölümün *içine* elle yazdığınız satırlar ezilir; bu yüzden değiştirmeden önce `~/.claude/CLAUDE.md.kur-yedek` dosyasına yedek alınır. Kendi notlarınızı ayrı bir `## Başlık` altında tutun.
+
 Kurulan her depo kurulmadan önce incelendi. Skill depoları ve borsa-mcp, `kur.sh` başındaki SHA değerleriyle incelenmiş sürüme sabitlenmiştir; upstream'deki yeni bir değişiklik otomatik gelmez. Güncellemek için önce yeni sürümü inceleyin, sonra SHA'yı değiştirin. Kancası, ağ bağlantısı veya telif riski olanlar ya kancasız kuruluyor ya da listeye alınmadı.
 
 ## Claude uygulamasında (claude.ai) kullanmak

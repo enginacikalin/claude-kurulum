@@ -13,7 +13,7 @@
 #   5 FOUNDER     : founder-skill (iş fikri değerlendirme paketi)
 #   6 EK_SKILLER  : discernment-nudge, mcp-builder, doc-coauthoring,
 #                   deep-research, sr-screener (kancasız)
-#   7 KURALLAR    : ~/.claude/CLAUDE.md'ye Scrapling ve borsa kuralları
+#   7 KURALLAR    : ~/.claude/CLAUDE.md kuralları (başlığa göre eklenir/güncellenir; kendi bölümlerinize dokunmaz)
 #   + INSPECTOR   : MCP Inspector (MCP sunucularını test etmek için)
 #   + GRAPHIFY    : kod bilgi grafiği skill'i (kancasız, sabit sürüm; GRAPHIFY=0 ile atlanır)
 #   + WEB         : web sitesi kalite, SEO, erişilebilirlik skill'leri + modern-web-guidance
@@ -412,16 +412,39 @@ fi
 if [ "$KURALLAR" = 1 ]; then
   log "7/7 CLAUDE.md kuralları"
   touch ~/.claude/CLAUDE.md
-  # CLAUDE-kurallar.md'deki her "## " bölümünü, başlığı henüz yoksa ekle
+  # CLAUDE-kurallar.md'deki her "## " bölümü başlığına göre yönetilir: başlık yoksa eklenir,
+  # varsa ve içerik farklıysa yenisiyle DEĞİŞTİRİLİR (kural güncellemeleri böylece gelir).
+  # Başlığı CLAUDE-kurallar.md'de olmayan, sizin elle eklediğiniz bölümlere dokunulmaz.
+  # Bir bölüm değiştirilecekse önce ~/.claude/CLAUDE.md.kur-yedek dosyasına yedek alınır.
   python3 - "$HERE/CLAUDE-kurallar.md" <<'PYEOF'
-import os, re, sys
+import os, re, shutil, sys
 src = open(sys.argv[1], encoding="utf-8").read()
 dst_p = os.path.expanduser("~/.claude/CLAUDE.md")
 dst = open(dst_p, encoding="utf-8").read()
-parts = re.split(r"(?m)^(?=## )", src)
-add = [p.rstrip() for p in parts if p.startswith("## ") and p.splitlines()[0] not in dst]
-if add:
-    open(dst_p, "a", encoding="utf-8").write("\n\n" + "\n\n".join(add) + "\n")
+split = lambda t: re.split(r"(?m)^(?=## )", t)
+head = lambda p: p.splitlines()[0].strip() if p.startswith("## ") else None
+managed = {head(p): p.rstrip() for p in split(src) if head(p)}
+out, seen, replaced = [], set(), []
+for p in split(dst):
+    h = head(p)
+    if h in managed:
+        seen.add(h)
+        if p.rstrip() != managed[h]:
+            replaced.append(h)
+            out.append(managed[h] + (p[len(p.rstrip()):] or "\n\n"))
+            continue
+    out.append(p)
+added = [h for h in managed if h not in seen]
+text = "".join(out)
+if added:
+    text = text.rstrip("\n") + "\n\n" + "\n\n".join(managed[h] for h in added) + "\n"
+if replaced:
+    shutil.copy2(dst_p, dst_p + ".kur-yedek")
+if replaced or added:
+    open(dst_p, "w", encoding="utf-8").write(text)
+print("CLAUDE.md: %d bölüm güncellendi, %d eklendi%s" % (len(replaced), len(added), " (yedek: CLAUDE.md.kur-yedek)" if replaced else ""))
+for h in replaced: print("  güncellendi:", h)
+for h in added: print("  eklendi:", h)
 PYEOF
   ok "kurallar"
 fi
