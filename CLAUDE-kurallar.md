@@ -62,6 +62,12 @@ Bu kurallar kullanıcının açık isteğidir: işin türü mevcut modele uymuyo
 - Aynı iş aşaması için bir kez öner. Kullanıcı reddederse o aşamada tekrar etme. Kısa sorularda, tek adımlık işlerde ve sohbetin ortasında akıcılığı bozacak durumlarda önermeden devam et.
 - Mevcut modeli emin değilsen varsayma; oturum bilgisinden (`get_session`) doğrula ya da "mevcut modelinizi doğrulayamadım" de.
 
+**Uzun sohbette (önbellek maliyeti)**
+- Sohbet uzunsa (çok tur, büyük metin veya dosya yüklenmişse) oturum ortasında model değiştirmeyi önerme: önbellek yeniden yazılır, tüm sohbet önbelleksiz işlenir ve maliyet ya da limit tüketimi sohbet uzunluğuyla artar.
+- Bunun yerine geçişi doğal sınırda öner: bir aşama bittiğinde, yeni bir oturumda kısa devir notuyla (hedef, kararlar, açık sorular, dosya yolları) ya da `/compact` sonrası.
+- Ağır kısım küçük ve bağımsızsa (ör. tek bölümün hakem eleştirisi), yalnızca gereken metni taşıyan taze bağlamlı bir alt ajan seçeneğini sun. Alt ajan modelini kullanıcı onaylamadan atama.
+- Üçüncü seçenek her zaman "bu modelde devam" olsun; maliyet farkı belirsizse bunu açıkça söyle, rakam uydurma.
+
 **Öneri biçimi (kısa, bu sırayla)**
 1. **Öneri:** hangi model sınıfı (Opus, Sonnet, Haiku) ve neden, tek cümle.
 2. **Artıları:** doğruluk, derinlik, hız, maliyet ya da kullanım limiti kazancı.
